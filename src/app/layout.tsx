@@ -5,6 +5,7 @@ import { Inter, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { RouteScrollManager } from "@/components/route-scroll-manager";
 import { GoogleAnalyticsPageView } from "@/components/google-analytics-page-view";
+import { WhatsAppChat } from "@/components/whatsapp-chat";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </Suspense>
         <RouteScrollManager />
         {children}
+        <WhatsAppChat />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
