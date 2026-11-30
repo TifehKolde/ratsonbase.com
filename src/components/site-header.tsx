@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CalendarDays, Check, ClipboardList, Menu, X } from "lucide-react";
 import { TurnstileField } from "@/components/turnstile-field";
+import { InternationalPhoneInput } from "@/components/international-phone-input";
 
 const links = [
   { label: "About us", href: "/about" },
