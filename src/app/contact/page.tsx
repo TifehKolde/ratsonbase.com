@@ -8,6 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { Mail, MessageSquare, Send } from "lucide-react";
 import { TurnstileField } from "@/components/turnstile-field";
+import { InternationalPhoneInput } from "@/components/international-phone-input";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://construction-api-qv4x.onrender.com").replace(/\/$/, "");
 
@@ -134,7 +135,7 @@ export default function ContactPage() {
                     <label className="grid gap-2 text-sm font-semibold text-slate-700">Full name<input name="name" required maxLength={120} autoComplete="name" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent" /></label>
                     <label className="grid gap-2 text-sm font-semibold text-slate-700">Email address<input name="email" type="email" required maxLength={254} autoComplete="email" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent" /></label>
                   </div>
-                  <label className="grid gap-2 text-sm font-semibold text-slate-700">Phone number (optional)<input name="phone" maxLength={40} autoComplete="tel" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent" /></label>
+                  <label className="grid gap-2 text-sm font-semibold text-slate-700">Phone number (optional)<InternationalPhoneInput /></label>
                   <label className="grid gap-2 text-sm font-semibold text-slate-700">Subject<input name="subject" required maxLength={180} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent" /></label>
                   <label className="grid gap-2 text-sm font-semibold text-slate-700">Your message<textarea name="message" required maxLength={5000} rows={5} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent" /></label>
                   <TurnstileField onTokenChange={setContactToken} resetKey={contactResetKey} theme="light" />
