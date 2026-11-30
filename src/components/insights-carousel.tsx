@@ -22,7 +22,7 @@ export function InsightsCarousel({ posts }: { posts: PublicPost[] }) {
         <button type="button" onClick={() => slide(-1)} aria-label="Previous insights" className="grid h-11 w-11 place-items-center rounded-lg border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowLeft size={18}/></button>
         <button type="button" onClick={() => slide(1)} aria-label="Next insights" className="grid h-11 w-11 place-items-center rounded-lg border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowRight size={18}/></button>
       </div>
-      <div ref={trackRef} className="insights-slider-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3" aria-label="Latest insights">
+      <div ref={trackRef} className="insights-slider-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Latest insights">
         {posts.map((post) => (
           <article data-insight-card key={post.id} className="group w-[min(86vw,380px)] min-w-[min(86vw,380px)] snap-start overflow-hidden rounded-2xl border border-brand/[.08] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(1,0,110,.10)] sm:w-[calc((100%-20px)/2)] sm:min-w-[calc((100%-20px)/2)] xl:w-[calc((100%-40px)/3)] xl:min-w-[calc((100%-40px)/3)]">
             <Link href={"/insights/" + post.slug} className="block aspect-[16/10] overflow-hidden bg-brand-light">
