@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ClipboardList, Menu, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, ClipboardList, Menu, X } from "lucide-react";
 import { TurnstileField } from "@/components/turnstile-field";
 
 const links = [
@@ -24,6 +24,7 @@ export function SiteHeader(_props: { forceSolid?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [quoteSubmitting, setQuoteSubmitting] = useState(false);
   const [quoteStatus, setQuoteStatus] = useState("");
+  const [quoteSubmitted, setQuoteSubmitted] = useState(false);
   const [quoteToken, setQuoteToken] = useState("");
   const [quoteResetKey, setQuoteResetKey] = useState(0);
   const quoteStartedAt = useRef(0);
@@ -57,6 +58,7 @@ export function SiteHeader(_props: { forceSolid?: boolean } = {}) {
   function openQuoteModal() {
     setOpen(false);
     setQuoteStatus("");
+    setQuoteSubmitted(false);
     setQuoteToken("");
     quoteStartedAt.current = Date.now();
     setQuoteModalOpen(true);
@@ -82,7 +84,8 @@ export function SiteHeader(_props: { forceSolid?: boolean } = {}) {
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error?.message || "We could not submit your request. Please try again.");
-      setQuoteStatus("Thank you. Your project enquiry has been submitted successfully.");
+      setQuoteSubmitted(true);
+      setQuoteStatus("");
       formElement.reset();
       setQuoteResetKey(value => value + 1);
     } catch (error) {
@@ -162,28 +165,43 @@ export function SiteHeader(_props: { forceSolid?: boolean } = {}) {
                   <h2 id="quote-modal-title" className="mt-3 text-2xl font-bold text-brand sm:text-3xl">Tell us about your project.</h2>
                   <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Share a few details and our team will get back to you to discuss your project.</p>
                 </div>
-                <form onSubmit={submitQuote} className="mt-7 grid gap-5">
-                  <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-                    <label htmlFor="modal-quote-website">Leave this field empty</label>
-                    <input id="modal-quote-website" name="website" type="text" tabIndex={-1} autoComplete="off"/>
+                {quoteSubmitted ? (
+                  <div role="status" aria-live="polite" className="flex min-h-[420px] flex-col items-center justify-center py-12 text-center">
+                    <span className="grid h-20 w-20 place-items-center rounded-full bg-emerald-50 text-emerald-600"><Check size={38} strokeWidth={2.5}/></span>
+                    <p className="mt-7 text-xs font-bold uppercase tracking-[.18em] text-accent">Request received</p>
+                    <h3 className="mt-3 max-w-lg text-3xl font-bold leading-tight text-brand sm:text-4xl">Thank you for choosing Ratsonbase.</h3>
+                    <p className="mt-4 max-w-md text-sm leading-7 text-slate-500">We’ve received your project enquiry. Our team will review the details and get in touch with you shortly.</p>
+                    <button type="button" onClick={() => setQuoteModalOpen(false)} className="mt-8 inline-flex items-center justify-center rounded-full bg-brand px-8 py-3.5 text-sm font-bold text-white transition hover:bg-brand/90">Done</button>
                   </div>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Full name<input name="name" required maxLength={120} autoComplete="name" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Email address<input name="email" type="email" required maxLength={254} autoComplete="email" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Phone number<input name="phone" required maxLength={40} autoComplete="tel" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Project type<select name="project_type" required className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-accent"><option value="">Select a project type</option><option>Construction</option><option>Renovation</option><option>Engineering</option><option>Consultation</option><option>Other</option></select></label>
-                  </div>
-                  <label className="grid gap-2 text-sm font-semibold text-slate-700">Company (optional)<input name="company" maxLength={160} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                  <label className="grid gap-2 text-sm font-semibold text-slate-700">Project location<input name="location" maxLength={180} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                  <label className="grid gap-2 text-sm font-semibold text-slate-700">Tell us about your project<textarea name="project_description" required maxLength={5000} rows={4} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Estimated budget (optional)<input name="budget" maxLength={100} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Preferred start date (optional)<input name="preferred_start_date" type="date" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-accent"/></label>
-                  </div>
-                  <TurnstileField onTokenChange={setQuoteToken} resetKey={quoteResetKey} theme="light"/>
-                  <button disabled={quoteSubmitting || !quoteToken} className="flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-4 text-sm font-bold text-white transition hover:bg-[#980281] disabled:cursor-not-allowed disabled:opacity-60">{quoteSubmitting ? "Submitting…" : "Submit quote request"} <ArrowUpRight size={16}/></button>
-                  {quoteStatus && <p role="status" aria-live="polite" className="text-sm text-slate-600">{quoteStatus}</p>}
-                </form>
+                ) : (
+                  <form onSubmit={submitQuote} className="mt-7 grid gap-5">
+                    <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                      <label htmlFor="modal-quote-website">Leave this field empty</label>
+                      <input id="modal-quote-website" name="website" type="text" tabIndex={-1} autoComplete="off"/>
+                    </div>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <label className="grid gap-2 text-sm font-semibold text-slate-700">Full name<input name="name" required maxLength={120} autoComplete="name" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                      <label className="grid gap-2 text-sm font-semibold text-slate-700">Email address<input name="email" type="email" required maxLength={254} autoComplete="email" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                      <label className="grid gap-2 text-sm font-semibold text-slate-700">Phone number<input name="phone" required maxLength={40} autoComplete="tel" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                      <label className="grid gap-2 text-sm font-semibold text-slate-700">Project type<select name="project_type" required className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"><option value="">Select a project type</option><option>Construction</option><option>Renovation</option><option>Engineering</option><option>Consultation</option><option>Other</option></select></label>
+                    </div>
+                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Company (optional)<input name="company" maxLength={160} className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Project location<input name="location" maxLength={180} placeholder="e.g. Lekki, Lagos" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                    <label className="grid gap-2 text-sm font-semibold text-slate-700">Tell us about your project<textarea name="project_description" required maxLength={5000} rows={4} placeholder="Share the details, scope or goals of your project…" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <label className="grid gap-2 text-sm font-semibold text-slate-700">Estimated budget (optional)<input name="budget" maxLength={100} placeholder="e.g. ₦50m – ₦80m" className="rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"/></label>
+                      <label className="grid gap-2 text-sm font-semibold text-slate-700">Preferred start date <span className="text-xs font-normal text-slate-400">Optional — when would you like work to begin?</span>
+                        <span className="relative block">
+                          <CalendarDays size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand/60"/>
+                          <input name="preferred_start_date" type="date" min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 font-normal text-slate-700 outline-none transition [color-scheme:light] focus:border-accent focus:ring-4 focus:ring-accent/10"/>
+                        </span>
+                      </label>
+                    </div>
+                    <TurnstileField onTokenChange={setQuoteToken} resetKey={quoteResetKey} theme="light"/>
+                    <button disabled={quoteSubmitting || !quoteToken} className="flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-4 text-sm font-bold text-white transition hover:bg-[#980281] disabled:cursor-not-allowed disabled:opacity-60">{quoteSubmitting ? "Submitting…" : "Submit quote request"} <ArrowUpRight size={16}/></button>
+                    {quoteStatus && <p role="alert" aria-live="polite" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{quoteStatus}</p>}
+                  </form>
+                )}
               </motion.div>
             </motion.div>
           )}
