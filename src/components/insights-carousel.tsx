@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { PublicPost } from "@/lib/public-api";
 
 export function InsightsCarousel({ posts }: { posts: PublicPost[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
 
   function slide(direction: -1 | 1) {
     const track = trackRef.current;
@@ -16,11 +17,41 @@ export function InsightsCarousel({ posts }: { posts: PublicPost[] }) {
     track.scrollBy({ left: distance * direction, behavior: "smooth" });
   }
 
+  useEffect(() => {
+    if (isPaused || posts.length < 2) return;
+
+    const interval = window.setInterval(() => {
+      const track = trackRef.current;
+      if (!track) return;
+
+      const card = track.querySelector<HTMLElement>("[data-insight-card]");
+      const distance = card ? card.offsetWidth + 20 : track.clientWidth * 0.8;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+
+      track.scrollTo({
+        left: atEnd ? 0 : track.scrollLeft + distance,
+        behavior: "smooth",
+      });
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, [isPaused, posts.length]);
+
   return (
-    <div className="mt-10">
+    <div
+      className="mt-10"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsPaused(false);
+        }
+      }}
+    >
       <div className="mb-5 flex justify-end gap-2">
         <button type="button" onClick={() => slide(-1)} aria-label="Previous insights" className="grid h-11 w-11 place-items-center rounded-full border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowLeft size={18}/></button>
-        <button type="button" onClick={() => slide(1)} aria-label="Next insights" className="grid h-11 w-11 place-items-center rounded-lg border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowRight size={18}/></button>
+        <button type="button" onClick={() => slide(1)} aria-label="Next insights" className="grid h-11 w-11 place-items-center rounded-full border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowRight size={18}/></button>
       </div>
       <div ref={trackRef} className="insights-slider-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Latest insights">
         {posts.map((post) => (
