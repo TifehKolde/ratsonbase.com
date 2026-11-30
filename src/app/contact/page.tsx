@@ -37,8 +37,10 @@ export default function ContactPage() {
     setStatus("");
 
     const form = new FormData(formElement);
+    const fields = Object.fromEntries(form.entries());
+    if (typeof fields.email === "string") fields.email = fields.email.trim().toLowerCase();
     const payload = {
-      ...Object.fromEntries(form.entries()),
+      ...fields,
       form_elapsed_ms: Date.now() - startedAt,
       turnstile_token: token,
     };
