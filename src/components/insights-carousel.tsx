@@ -24,7 +24,7 @@ export function InsightsCarousel({ posts }: { posts: PublicPost[] }) {
       </div>
       <div ref={trackRef} className="insights-slider-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3" aria-label="Latest insights">
         {posts.map((post) => (
-          <article data-insight-card key={post.id} className="group w-[ min(86vw,380px)] min-w-[min(86vw,380px)] snap-start overflow-hidden rounded-2xl border border-brand/[.08] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(1,0,110,.10)] sm:w-[calc((100%-20px)/2)] sm:min-w-[calc((100%-20px)/2)] xl:w-[calc((100%-40px)/3)] xl:min-w-[calc((100%-40px)/3)]">
+          <article data-insight-card key={post.id} className="group w-[min(86vw,380px)] min-w-[min(86vw,380px)] snap-start overflow-hidden rounded-2xl border border-brand/[.08] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(1,0,110,.10)] sm:w-[calc((100%-20px)/2)] sm:min-w-[calc((100%-20px)/2)] xl:w-[calc((100%-40px)/3)] xl:min-w-[calc((100%-40px)/3)]">
             <Link href={"/insights/" + post.slug} className="block aspect-[16/10] overflow-hidden bg-brand-light">
               {post.featured_image ? <img src={post.featured_image} alt={post.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/> : <div className="h-full w-full bg-brand"/>}
             </Link>
