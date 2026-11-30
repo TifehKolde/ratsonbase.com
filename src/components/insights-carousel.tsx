@@ -19,7 +19,7 @@ export function InsightsCarousel({ posts }: { posts: PublicPost[] }) {
   return (
     <div className="mt-10">
       <div className="mb-5 flex justify-end gap-2">
-        <button type="button" onClick={() => slide(-1)} aria-label="Previous insights" className="grid h-11 w-11 place-items-center rounded-lg border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowLeft size={18}/></button>
+        <button type="button" onClick={() => slide(-1)} aria-label="Previous insights" className="grid h-11 w-11 place-items-center rounded-full border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowLeft size={18}/></button>
         <button type="button" onClick={() => slide(1)} aria-label="Next insights" className="grid h-11 w-11 place-items-center rounded-lg border border-brand/15 bg-white text-brand transition hover:border-accent hover:bg-accent hover:text-white"><ArrowRight size={18}/></button>
       </div>
       <div ref={trackRef} className="insights-slider-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Latest insights">
